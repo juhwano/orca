@@ -112,8 +112,15 @@ export function createStructuredAgentSessionStatusReader(
     )
   }
 
-  const work = async (sessionId: string, journal: SqlAgentSessionJournal) =>
-    observedWork(journal, await projections.readWorkSql(journal, capture(sessionId, journal)))
+  const work = async (
+    sessionId: string,
+    journal: SqlAgentSessionJournal,
+    signal?: AbortSignal
+  ) =>
+    observedWork(
+      journal,
+      await projections.readWorkSql(journal, capture(sessionId, journal), signal)
+    )
 
   const workFrame: StructuredAgentSessionWorkFrameReader = async (sessionId, journal, rows) => {
     const replaced = () => {
