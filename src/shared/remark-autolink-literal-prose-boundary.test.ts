@@ -43,3 +43,32 @@ it('excludes closing ASCII parentheses before attached non-ASCII prose', () => {
     'root(paragraph((link(https://en.wikipedia.org/wiki/Foo_(bar)))대로))'
   )
 })
+
+it.each([
+  ['(https://x.com/a)は', 'root(paragraph((link(https://x.com/a))は))'],
+  ['(https://x.com/a)的', 'root(paragraph((link(https://x.com/a))的))'],
+  ['(https://x.com/a)🙂', 'root(paragraph((link(https://x.com/a))🙂))'],
+  ['"https://x.com/a"는', 'root(paragraph("link(https://x.com/a)"는))'],
+  ["'https://x.com/a'는", "root(paragraph('link(https://x.com/a)'는))"],
+  ['(see https://x.com/a)대로', 'root(paragraph((see link(https://x.com/a))대로))'],
+  ['((https://x.com/a))대로', 'root(paragraph(((link(https://x.com/a)))대로))'],
+  ['(https://x.com/(a))대로', 'root(paragraph((link(https://x.com/(a)))대로))'],
+  ['https://x.com/a_(b)c)대로', 'root(paragraph(link(https://x.com/a_(b)c))대로))'],
+  ['시안(www.x.com/a)대로', 'root(paragraph(시안(link(http://www.x.com/a))대로))'],
+  ['(**https://x.com/a**)대로', 'root(paragraph((strong(link(https://x.com/a)))대로))'],
+  [
+    'https://a.com。시안(https://b.com/x)대로',
+    'root(paragraph(link(https://a.com)。시안(link(https://b.com/x))대로))'
+  ]
+])('ends a url glued to CJK or emoji prose at its closer: %s', (markdown, expected) => {
+  expect(inline(markdown)).toBe(expected)
+})
+
+it.each([
+  'https://x.com/Foo_(bar)대로',
+  'https://x.com/path?q=(a)대로',
+  'https://x.com/a)/(bar)の',
+  'https://example.com/(https://b.com/x)の'
+])('keeps a url whose parens balance before CJK text whole: %s', (markdown) => {
+  expect(inline(markdown)).toBe(`root(paragraph(link(${markdown})))`)
+})
