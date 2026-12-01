@@ -65,6 +65,13 @@ describe('prose-url-boundary', () => {
     expect(findProseUrlEnd('https://ja.wikipedia.org/wiki/X_(曖昧さ回避)の')).toBe(-1)
     expect(findProseUrlEnd('https://example.com/a)/(bar)の')).toBe(-1)
     expect(findProseUrlEnd('https://example.com/(https://b.com/x)の')).toBe(-1)
+    expect(splitAtProseUrlTerminators('https://a.com。시안(https://b.com/x)대로')).toEqual([
+      'https://a.com',
+      '。',
+      '시안(https://b.com/x',
+      ')',
+      '대로'
+    ])
     expect(splitAtProseUrlTerminators('https://example.com/Foo_(bar)대로')).toEqual([
       'https://example.com/Foo_(bar)대로'
     ])

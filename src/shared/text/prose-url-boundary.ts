@@ -33,7 +33,7 @@ const URL_START = /https?:\/\/|www\./iy
 const WHITESPACE = /\s/u
 
 // A regex cannot count, so `/wiki/Foo_(bar)・baz` keeps its `)` only after counting the url's own parens.
-// GFM keeps a url going to the next whitespace, so a nested `https://` does not restart the count.
+// A url runs to the next whitespace or prose terminator, so a nested `https://` does not restart the count.
 // One forward pass, so long unbroken text stays linear.
 function parensClosedInUrl(text: string): Set<number> {
   const closed = new Set<number>()
@@ -48,7 +48,7 @@ function parensClosedInUrl(text: string): Set<number> {
         closed.add(i)
         depth--
       }
-    } else if (WHITESPACE.test(char)) {
+    } else if (WHITESPACE.test(char) || PROSE_URL_TERMINATOR.test(char)) {
       depth = 0
       inUrl = false
     } else if (!inUrl && (char === 'h' || char === 'H' || char === 'w' || char === 'W')) {
