@@ -35,13 +35,18 @@ function emphasizeCutUrl(
   children: MarkdownNode[],
   split: MarkdownNode[],
   urlPiece: string,
+  runPiece: string | undefined,
   source: string,
   urlStart: number
 ): void {
   const previous = children.at(-1)
   const [link, closer] = split
   const run = closer?.type === 'text' ? closer.value : undefined
-  if (link?.type !== 'link' || !run || !EMPHASIS_RUN.test(run) || !urlPiece.endsWith(run)) {
+  if (link?.type !== 'link' || !run || !EMPHASIS_RUN.test(run)) {
+    return
+  }
+  // The run is either still on the cut url piece or was split off whole before CJK text (`**url**대로`).
+  if (!urlPiece.endsWith(run) && runPiece !== run) {
     return
   }
   if (previous?.type !== 'text') {
@@ -100,7 +105,7 @@ export function remarkAutolinkLiteralProseBoundary(
         }
         return piece ? parseInline(piece) : []
       })
-      emphasizeCutUrl(children, split, pieces[0], source, literal.start)
+      emphasizeCutUrl(children, split, pieces[0], pieces[1], source, literal.start)
       for (const part of split) {
         children.push(part)
       }

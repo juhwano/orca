@@ -59,7 +59,11 @@ it.each([
   [
     'https://a.com。시안(https://b.com/x)대로',
     'root(paragraph(link(https://a.com)。시안(link(https://b.com/x))대로))'
-  ]
+  ],
+  ['**https://x.com/a**대로', 'root(paragraph(strong(link(https://x.com/a))대로))'],
+  ['*https://x.com/a*는', 'root(paragraph(emphasis(link(https://x.com/a))는))'],
+  ['***https://x.com/a***の', 'root(paragraph(emphasis(strong(link(https://x.com/a)))の))'],
+  ['https://x.com/a**대로', 'root(paragraph(link(https://x.com/a)**대로))']
 ])('ends a url glued to CJK or emoji prose at its closer: %s', (markdown, expected) => {
   expect(inline(markdown)).toBe(expected)
 })
@@ -68,7 +72,8 @@ it.each([
   'https://x.com/Foo_(bar)대로',
   'https://x.com/path?q=(a)대로',
   'https://x.com/a)/(bar)の',
-  'https://example.com/(https://b.com/x)の'
+  'https://example.com/(https://b.com/x)の',
+  'https://x.com/a*b대로'
 ])('keeps a url whose parens balance before CJK text whole: %s', (markdown) => {
   expect(inline(markdown)).toBe(`root(paragraph(link(${markdown})))`)
 })

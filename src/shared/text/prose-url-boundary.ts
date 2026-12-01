@@ -5,9 +5,9 @@ const PROSE_URL_TERMINATOR_SOURCE = String.raw`(?![\0-\x7f])[\p{Ps}\p{Pe}\p{Pi}\
 
 const NOT_PROSE_URL_TERMINATOR = `(?!${PROSE_URL_TERMINATOR_SOURCE})`
 
-// Korean and Japanese particles attach to a closing `)` or quote with no space (`(https://...)대로`),
-// so the closer would stay inside the url. `]` is left out because it closes an IPv6 host.
-const ASCII_CLOSER_BEFORE_NON_ASCII_SOURCE = String.raw`[)"'](?=${NOT_PROSE_URL_TERMINATOR}(?![\0-\x7f])\S)`
+// Korean and Japanese particles attach to a closing `)`, quote or `**` with no space (`(https://...)대로`),
+// so the closer would stay inside the url. `_` is left out because urls use it (`Foo_bar`). `]` is left out because it closes an IPv6 host.
+const ASCII_CLOSER_BEFORE_NON_ASCII_SOURCE = String.raw`(?:[)"']|\*+)(?=${NOT_PROSE_URL_TERMINATOR}(?![\0-\x7f])\S)`
 
 // Why no lookbehind: the mobile terminal WebView bundles this, and WebKit before Safari 16.4 cannot parse it.
 /** A bracketed IPv6 host after the scheme, e.g. `user@[::1]`; its `]` is not trailing punctuation. */
